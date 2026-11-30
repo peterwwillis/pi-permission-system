@@ -19,6 +19,21 @@ off it, so its diff is the change and nothing else:
 | `feat/prompt-surface` | a registered prompt surface, so another extension can show the permission ask somewhere the terminal is not and answer it there (upstream `cd056fc`, branch `feat/prompt-surface`), plus the config-merge fix it needs to be reachable at all |
 | `feat/session-patterns` | `{session_id}` in any path pattern, expanded per session, and `$PI_SESSION_ID` as a bash path projection variable |
 
+## What this branch adds
+
+- `{session_id}` in any path pattern, expanded to the running session's id when
+  that session's ruleset is composed (`src/policy/session-token.ts`,
+  `PermissionManager.configureForSession`). Only an id-shaped value is
+  substituted, and an absent id leaves the token inert, so the failure mode is
+  an extra prompt.
+- `$PI_SESSION_ID` as a resolvable variable in the bash path projection, beside
+  `$HOME` and `$PWD` (`ShellVariables`, fed from `BashParseOptions.sessionId`),
+  so a session-scoped pattern can actually match the command that names it.
+- `scripts/check-session-scope.mjs` — this branch's own check. The fork carries
+  runtime dependencies only (no vitest), so this drives the real sources through
+  jiti: the token, the composed policy decisions, and the bash projection of
+  `$PI_SESSION_ID`. `node scripts/check-session-scope.mjs` from the fork root.
+
 ## Local differences from the package
 
 - `tsconfig.json` extends a vendored `tsconfig.base.json`, because this copy has
